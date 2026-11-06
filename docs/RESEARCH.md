@@ -227,13 +227,17 @@ The minimal experiment is run once the maintainer buys a P12 and authorizes prin
 
    This is the cheapest way to decode the density command and to see which transport the vendor app uses on Android.
 
-   Capture procedure on the Pixel:
+   Capture procedure on the Pixel (Android 17, API 37; menu paths checked 2026-11-06):
    1. Install Print Master, and skip login if the app allows it.
-   2. In Developer options, set "Enable Bluetooth HCI snoop log" to Enabled.
-   3. Turn Bluetooth off and on again.
+   2. In **Settings → System → Developer options → Networking → Bluetooth**, set "Enable Bluetooth HCI snoop log" to Enabled, not "Enabled Filtered". On Android 17 the Bluetooth developer settings are on this sub-page, not in the main Developer options list.
+   3. Turn Bluetooth off and on again. Over adb: `adb shell cmd bluetooth_manager disable`, then `adb shell cmd bluetooth_manager enable`.
    4. Print.
    5. Run `adb bugreport` from the Mac. The capture is inside the zip at `FS/data/misc/bluetooth/logs/`.
    6. Turn snoop logging off afterwards.
+
+   On Android 17, adb cannot check or change the snoop mode. `adb shell getprop persist.bluetooth.btsnooplogmode` prints nothing even when logging is on, and `setprop` on it fails. Check the setting on the phone's screen, and confirm the capture from the bugreport.
+
+   If the Pixel shows up twice in `adb devices` (USB and the `adb-…_adb-tls-connect._tcp` Wireless debugging entry), adb refuses unqualified commands with "more than one device/emulator". Pass `-s <serial>` or set `ANDROID_SERIAL`, using the entry that is currently `device`. The USB entry can drop while the wireless one stays connected.
 
    Analysis needs Wireshark or a small parser, which is a separate install decision. Keep the raw log outside the repository.
 1. **Discovery.** Record:
