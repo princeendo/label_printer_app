@@ -15,7 +15,7 @@ Evidence labels used throughout:
 
 ## Summary
 
-- **Feasibility is good but not proven.** Several independent projects print to the P12 with a short, sniffed byte stream. There is no handshake, authentication, SDK, or cloud step (SOURCE, 3P-HW).
+- **Feasibility is shown on adhesive tape and open on ribbon.** This project's own app printed its calibration patterns and a 300 mm job on its P12 over SPP (VERIFIED 2026-10-30, FW 0.1.9). Several independent projects print to the P12 with a short, sniffed byte stream. There is no handshake, authentication, SDK, or cloud step (SOURCE, 3P-HW). Satin ribbon has not been printed by this project.
 - **Both transports have third-party hardware reports.** Bluetooth Classic SPP/RFCOMM works on a P12 (3P-HW, tapesmith). BLE GATT works on a P12 and on a P12 Pro (3P-HW, phomymo issues #45 and #9).
 - **The RFCOMM vs. Web Bluetooth discrepancy is explained by dual-mode hardware, probably.** The Python tools use RFCOMM and phomymo uses BLE, and both report printing. A dual-mode chip is the likely reason, but no one has documented a single unit doing both.
 - **Print density is decoded.** Print Master sends `1F 11 02 n` before every job: 1 Light, 2 Standard, 4 Heavy (VERIFIED 2026-10-30, FW 0.1.9, from a capture). That likely explains the third-party report of output too light until Print Master has printed once (phomymo #45). Whether the three levels look different on tape, and whether they are enough for thermal-transfer ribbon, is not yet measured.
@@ -57,10 +57,10 @@ All working P12 code traces back to one byte stream "sniffed from Android app Pr
 |---|---|---|
 | Pixel format | 1 bit per pixel, MSB = leftmost dot, 1 = burn | SOURCE (soburi, tapesmith, phomymo) |
 | Line width | 12 bytes = 96 head dots per raster line | SOURCE; 3P-HW |
-| Printable dots | soburi assumes dots 8–95. tapesmith measured dots **4–91** (88 dots, about 11 mm), but still ships offset 8 as its default. MFR claims a 9 mm effective width. **Needs calibration.** | Conflicting |
+| Printable dots | soburi assumes dots 8–95. tapesmith measured dots **4–91** (88 dots, about 11 mm), but still ships offset 8 as its default. MFR claims a 9 mm effective width. This project's provisional reading from a photo, good to ±1 dot, is about dots 5–95 ([first prints](hardware/2026-10-30-first-prints.md#t1-on-the-power-bank)). **Needs calibration** (task H-02). | Conflicting |
 | Resolution | 203 dpi (8 dots/mm). Feed-axis scale: 98.5 mm per 100 mm requested on a third-party unit (factor 1.0152); **100.5–100.8 mm on this project's unit (factor 0.994)**. Units differ, so the factor stays user-calibratable. | MFR; 3P-HW; **VERIFIED** 2026-10-30, FW 0.1.9 |
 | Orientation | A raster line runs across the 12 mm tape, and rows advance along the tape. **Print Master rotates landscape designs 90° counterclockwise**: letter tops face the low-numbered dots, and the end of the text prints first. Text rotated this way reads upright, left to right, as the tape leaves the printer to the right. The third-party tools rotate clockwise. | SOURCE; 3P-HW; **VERIFIED** 2026-10-30, FW 0.1.9 (capture and print) |
-| Leader / trailer | About 8 mm blank before the content (head-to-cutter distance), and about 8–16 mm after. Matches the vendor app's behavior. | 3P-HW |
+| Leader / trailer | About 8 mm blank before the content (head-to-cutter distance), and about 8–16 mm after. Matches the vendor app's behavior. On this project's unit no feed command is sent, a 2 mm trailer left the print inside the printer, and a 10 mm trailer cleared the cutter. The head-to-cutter distance itself is not yet measured (task H-03). | 3P-HW; trailer **VERIFIED** 2026-10-30, FW 0.1.9 ([first prints](hardware/2026-10-30-first-prints.md#findings)) |
 | Media type | Continuous (`1F 11 19` → `1A 0C 0B`). No gap or die-cut handling. | 3P-HW |
 
 ### Job Framing
@@ -209,7 +209,7 @@ Machine: macOS 26.7.1, arm64, Bluetooth on.
 
 ## Hardware Validation Plan
 
-The minimal experiment is run once the maintainer buys a P12 and authorizes printer interaction.
+The minimal experiment. The P12 arrived and the maintainer authorized printer interaction on 2026-10-30. Which steps are done is tracked in [TASKS.md](../TASKS.md); run sheets for the remaining steps are in [tasks/phase-2.md](tasks/phase-2.md).
 
 ### Equipment
 
@@ -252,7 +252,7 @@ The minimal experiment is run once the maintainer buys a P12 and authorizes prin
    - T3, quality (`TestPatterns.qualityStrip`): a solid block, 1-dot and 2-dot checkerboards, and horizontal and vertical hairlines. The bring-up app adds 6 pt and 10 pt text and a QR code with 3-dot and 4-dot modules (scan it), since these need Android font and QR rendering.
    - Also measure the leader and trailer.
 4. **Repeat jobs.**
-   - Five jobs back to back, using the computed wait between them.
+   - Five jobs back to back, each waiting for the printer's completion reply.
    - One 300 mm repeating-motif job.
    - Then a 1 m job, but only if 300 mm succeeded.
    - Watch for streaks, truncation, or a hung printer.

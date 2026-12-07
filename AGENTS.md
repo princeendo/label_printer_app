@@ -34,6 +34,7 @@ When the `agent-profile` command is available, `agent-profile check .` is safe d
 A free, GPL-3.0-only Android app for printing ribbons and labels on the Phomemo P12. Read `TASKS.md` for the current status and next task, and `docs/PLAN.md` for phase scope and acceptance criteria. Read `docs/RESEARCH.md` before touching printer code.
 
 - `TASKS.md` is the only status tracker. Update it in the same change that completes, adds, or blocks a task; do not repeat status in other documents.
+- Each task in `TASKS.md` has an ID and a specification under `docs/tasks/`. Before starting a task, read its specification and, in `docs/tasks/execution.md`, its dependencies and the files it owns.
 
 - Work only within the phase the maintainer has approved. Do not add an Android scaffold, architecture layers, or placeholder tests ahead of that phase.
 - Confirmed decisions live in `docs/agent/DECISIONS.md`. Proposals in `docs/PLAN.md` are not decisions until confirmed.

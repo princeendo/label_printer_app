@@ -4,7 +4,12 @@ A free, open-source Android app for designing and printing gift-wrapping ribbons
 
 ## Status
 
-**Phase 2 in progress: hardware bring-up.** The `printer` module encodes P12 print jobs, decodes status replies, refuses undocumented commands, and includes a simulated printer and calibration patterns, all unit-tested without hardware. The `app` module is a single debug screen for bring-up: it discovers devices, connects over Bluetooth Classic (SPP) or BLE, sends status queries, prints calibration patterns and text and QR samples, and logs every byte. It has been exercised only against the simulated printer so far. The P12 arrived on 2026-10-30; nothing has been verified on it yet. The main open risk is the P12's print-density control.
+Current status and open tasks are in [TASKS.md](TASKS.md). This section describes what exists.
+
+- The `printer` module encodes P12 print jobs, decodes status replies, refuses undocumented commands, and includes a simulated printer and calibration patterns, all unit-tested without hardware.
+- The `app` module is a single debug screen for hardware bring-up: it discovers devices, connects over Bluetooth Classic (SPP) or BLE, sends status queries, prints calibration patterns and text and QR samples, and logs every byte.
+- On 2026-10-30 that app printed its calibration patterns on a P12 (firmware 0.1.9) over SPP on adhesive tape. The results are in [docs/hardware/](docs/hardware/). Satin ribbon and BLE have not been run.
+- There is no editor or end-user app yet.
 
 ## Scope
 
@@ -20,12 +25,14 @@ A free, open-source Android app for designing and printing gift-wrapping ribbons
 - [docs/PRODUCT.md](docs/PRODUCT.md): requirements, workflows, and the feature matrix.
 - [docs/RESEARCH.md](docs/RESEARCH.md): protocol findings with evidence labels, an audit of existing projects, Play requirements, and the hardware validation plan.
 - [docs/PLAN.md](docs/PLAN.md): phased plan, acceptance criteria, open decisions, and the Phase 1 brief.
+- [docs/tasks/](docs/tasks/): task specifications, investigations, the dependency table, and execution waves.
+- [docs/hardware/](docs/hardware/): dated results from this project's own printer.
 - [docs/agent/DECISIONS.md](docs/agent/DECISIONS.md): confirmed project decisions.
 - [AGENTS.md](AGENTS.md): instructions for coding agents.
 
 ## Next Step
 
-See [TASKS.md](TASKS.md). In short: when the printer arrives, run the Print Master capture and the Phase 2 hardware bring-up.
+See [TASKS.md](TASKS.md).
 
 ## Build and Test
 

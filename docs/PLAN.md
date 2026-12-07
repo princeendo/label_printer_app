@@ -5,6 +5,8 @@ This page holds the phases and their acceptance criteria. Current status and ope
 - Confirmed decisions: [DECISIONS.md](agent/DECISIONS.md).
 - Evidence: [RESEARCH.md](RESEARCH.md).
 - Scope and feature matrix: [PRODUCT.md](PRODUCT.md).
+- Task specifications, investigations, the dependency table and execution waves: [tasks/](tasks/). Each task ID in TASKS.md links to its specification.
+- The 2026-12-07 audit of this plan, with its findings and the requirement trace: [tasks/audit-2026-12-07.md](tasks/audit-2026-12-07.md).
 
 ## Proposed Defaults
 
@@ -25,8 +27,8 @@ Further proposals from the research:
 - **Allowlist, not pass-through.** Send only allowlisted commands; never ESC 7, firmware-update or serial-write commands.
 - **Transports.** SPP first, BLE second, unless the hardware experiment says otherwise. Use `CompanionDeviceManager` for pairing.
 - **Android levels.** `minSdk` 26, `targetSdk` 36.
-- **Open materials.** Open fonts (OFL) and icons (for example Material Symbols, Apache-2.0); [ZXing](https://github.com/zxing/zxing) core (Apache-2.0) for barcodes in R2. Re-check each license when it is adopted.
-- **Rendering tests.** Compare 1-bit rasters against reviewed golden images. Choose the framework in Phase 3; Roborazzi on Robolectric and instrumented tests are both candidates.
+- **Open materials.** Open fonts (OFL) and icons (for example Material Symbols, Apache-2.0); [ZXing](https://github.com/zxing/zxing) core (Apache-2.0) for barcodes in R2. Re-check each license when it is adopted. ZXing core 3.5.4 is already a dependency of the bring-up app, for its QR sample; its license record is part of [P3-02](tasks/phase-3.md#p3-02-dependency-baseline-and-shared-transports).
+- **Rendering tests.** Compare 1-bit rasters against reviewed golden images. Choose the framework in Phase 3; Roborazzi on Robolectric and instrumented tests are both candidates. [I-01](tasks/investigations.md#i-01-rendering-golden-tests-on-the-jvm) is the check that decides.
 
 ## Architecture Sketch (Proposed)
 
@@ -52,9 +54,11 @@ The document model stays in `app` until something else needs it.
 | Emulator UI tests | Editor, quick print, library, import/export, and print-flow states using `SimulatedP12` | No (the emulator cannot reach a real printer) |
 | Manual hardware checklist | The test patterns and media checks from RESEARCH, run on every transport or firmware change and before each release | Yes |
 
+As of 2026-12-07 only the first row and a few pure-function tests in `app` exist. There is no rendering-test or UI-test setup yet, and `./gradlew check` runs no test on an emulator.
+
 ## Phases
 
-### Phase 0: Research Closure
+### Phase 0: Research Closure (complete)
 
 **Work:**
 
@@ -101,7 +105,9 @@ The document model stays in `app` until something else needs it.
 - The printer profile defaults are updated from measurements.
 - If a failure from "Failures That Change the Plan" occurs, stop and revise this plan with the maintainer.
 
-**Requires:** maintainer authorization to interact with the printer.
+**Requires:** maintainer authorization to interact with the printer. Given on 2026-10-30, within the command allowlist.
+
+**Remaining work:** the hardware runs H-01 to H-11 and the tasks P2-01 to P2-04, specified in [tasks/phase-2.md](tasks/phase-2.md). That page maps each success criterion to its evidence.
 
 ### Phase 3: Document Model, Editor and Persistence
 
@@ -113,13 +119,21 @@ The document model stays in `app` until something else needs it.
 - Faithful preview, showing the printable band, leader and trailer.
 - Local library with starter templates.
 - Export, import and backup.
-- Printer screen: status, calibration, density if decoded.
+- Printer screen: status, calibration, density. The density command was decoded on 2026-10-30.
 
 **Acceptance:**
 
 - Rendering golden tests and UI tests pass using `SimulatedP12`.
 - A design survives export → reinstall → import unchanged.
 - Printed output matches the preview within the calibration tolerance.
+
+**Proposed refinements (Q-06):**
+
+- "Unchanged" means the imported document equals the exported one and renders to an equal raster.
+- "Within the calibration tolerance" means a length error of at most 1 mm per 100 mm, the Phase 2 criterion, and no content clipped at either edge of the measured printable window. An across-tape tolerance in dots is set after [H-02](tasks/phase-2.md#h-02-printable-window-to-the-dot).
+- The phase is built in four milestones, so that typing a message and printing it works before the editor is built: 3A quick print end to end, 3B library and export, 3C editor, 3D printer screen and acceptance. See [tasks/phase-3.md](tasks/phase-3.md#milestones).
+
+**Not yet covered by this phase's work list, and added as tasks:** pairing and connection handling in the product (P3-08), a print session that reports a dropped link or a missing completion reply (P3-04), auto-fit of text to the strip height and fixed-length labels (P3-01, P3-06), and what becomes of the bring-up screen (P3-01).
 
 ### Phase 4: Ribbon Workflows
 
@@ -138,13 +152,15 @@ The document model stays in `app` until something else needs it.
 - Layout math is unit-tested.
 - Seams between chained jobs are documented and visible in the preview.
 
+**Proposed refinements (Q-06):** "print correctly" means the measured length is within 1 mm per 100 mm, the repeat count and blank end margins match the preview, and the maintainer accepts the legibility. The seam criterion applies only if [H-11](tasks/phase-2.md#h-11-one-metre-single-job) finds a length cap. Task outlines: [tasks/later-phases.md](tasks/later-phases.md#phase-4-ribbon-workflows).
+
 ### Phase 5: Release Hardening and Publication
 
 **Work:**
 
 - Error recovery: disconnect, cover open, tape out.
 - Accessibility pass.
-- Permissions flow on Android 8–16.
+- Permissions flow from Android 8 (API 26) to the current release. Only API 37 has been run so far.
 - Final public name. The application ID is already decided.
 - Generate the app signing key and back it up offline; supply it to Play App Signing (see DECISIONS).
 - Privacy policy page and in-app link.
@@ -158,6 +174,8 @@ The document model stays in `app` until something else needs it.
 
 - A production access application is submitted.
 - A signed release and its source are tagged.
+
+**Proposed refinements (Q-06):** the release is also published on GitHub Releases and submitted to F-Droid, the other two channels in DECISIONS.md. Work this list does not name is added as tasks: best-effort cancel from the feature matrix (P5-01; copies are P4-04), third-party license notices, a statement of tested firmware, user documentation including power supply, a re-check of store requirements, and a reproducible-build check. Task outlines: [tasks/later-phases.md](tasks/later-phases.md#phase-5-release-hardening-and-publication).
 
 **Requires:** maintainer approval for the Play registration fee, publishing, and any public announcement. Local APK development and testing never depend on Play.
 
@@ -232,7 +250,42 @@ Do not install system-wide tools without approval.
 
 ## Open Decisions
 
-The 2026-10-22 answers on license, application ID and distribution are recorded in [DECISIONS.md](agent/DECISIONS.md). The answers on hardware, toolchain, test phone and the Print Master capture are tracked as tasks in [TASKS.md](../TASKS.md). Still open:
+The 2026-10-22 answers on license, application ID and distribution are recorded in [DECISIONS.md](agent/DECISIONS.md). The answers on hardware, toolchain, test phone and the Print Master capture are tracked as tasks in [TASKS.md](../TASKS.md).
 
-- **Public name and branding.** Needed before Phase 5 store assets.
-- **Proposed defaults.** The table above stays proposed until the maintainer accepts it, or until Phase 3 starts.
+Still open, for the maintainer. Each has an ID in TASKS.md. An answer that is significant and durable moves to DECISIONS.md.
+
+### Q-01: May Phase 3 Start Before Phase 2 Closes?
+
+- **The conflict:** this plan says each phase starts only after the previous one meets its acceptance criteria. Phase 2 cannot close until satin ribbon is printed, and no ribbon tape is on hand. Most of Phase 3 does not depend on the ribbon result.
+- **Options:**
+  1. *Preparation and hardware-independent work start now* (recommended): the spikes I-01 to I-03, the design P3-01, and Phase 3 tasks whose inputs are measured. Tasks that need a hardware result stay blocked on that result. Risk: if the ribbon run fails badly enough to change the printer, design work on a 96-dot strip is partly wasted; the document model and editor are not.
+  2. *Design only:* the spikes and P3-01, no product code until Phase 2 closes.
+  3. *Wait:* nothing in Phase 3 until Phase 2 closes. No agent work is then available beyond P2-01 to P2-03.
+- **Why the recommendation:** the reason DECISIONS.md gives for the gate was that an independent app might not drive the printer at all. That is answered for adhesive tape: this project's app has printed T1 to T3 and a 300 mm job.
+- **Affects:** every `I` and `P3` task.
+
+### Q-02: Proposed Defaults and Requirements
+
+- **Question:** accept, revise or reject each row of [Proposed Defaults](#proposed-defaults) and "Further proposals" above, and the proposed requirements and the R1 column of the feature matrix in [PRODUCT.md](PRODUCT.md#feature-matrix).
+- **Consequence:** Phase 3's scope is the R1 column. Until it is accepted, Phase 3 tasks are specified against proposals.
+- **Affects:** P3-01 and everything after it; I-02.
+
+### Q-03: SPP Only in the First Release?
+
+- **Evidence:** SPP printed on this unit, Print Master uses it, and every Android phone with Bluetooth supports it. BLE has code in the bring-up app and no hardware run.
+- **Options:** *SPP only, BLE stays in diagnostics* (recommended; it removes chunk-size and pacing tuning from the product); or *both transports*, which needs H-09 and BLE handling in P3-08.
+- **Affects:** H-09, P3-02, P3-08.
+
+### Q-04: Public Name and Branding
+
+Needed before Phase 5 store assets (P5-08). The application ID is already decided and does not depend on it.
+
+### Q-05: Protocol for Parallel Agents
+
+- **Question:** confirm or change the proposal in [tasks/execution.md](tasks/execution.md#branch-and-integration-protocol-proposed): one branch per task, an integrator who merges in a stated order, and whether agents may commit and push those branches. Separately: whether to add a hosted check (for example GitHub Actions running `./gradlew check`). A hosted check is a new service, which the repository preferences ask to have approved.
+- **Consequence:** without an answer, agents prepare changes but do not commit, and parallel work is merged by hand.
+
+### Q-06: Milestones and Refined Acceptance Criteria
+
+- **Question:** accept the "Proposed refinements" paragraphs under Phases 3, 4 and 5 above.
+- **Consequence:** they make the acceptance criteria measurable and put quick print ahead of the editor. They add no feature that PRODUCT.md does not list.

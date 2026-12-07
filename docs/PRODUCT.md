@@ -52,12 +52,13 @@ These are proposed, not yet accepted:
 
 ## Physical Constraints
 
-From [RESEARCH.md](RESEARCH.md); not yet verified by this project.
+From [RESEARCH.md](RESEARCH.md). "Verified" means measured by this project on 2026-10-30 (firmware 0.1.9, adhesive tape); see [hardware/](hardware/). Everything else is a third-party or manufacturer figure.
 
-- **Printable area:** the tape is 12 mm wide but the printable band is only about 88 dots (about 11 mm) at 203 dpi; the manufacturer says 9 mm. Designs are therefore one strip, up to 88 px tall, of arbitrary length.
-- **Blank tape:** about 8 mm of leader before the content and about 8–16 mm after it. Short labels waste tape; the preview must show this.
-- **Long ribbons:** the maximum job length is unknown, so long ribbons may need several jobs.
-- **QR codes:** a version 1 QR code needs 21 modules plus a quiet zone. At 3–4 dots per module, the 88-dot band caps QR codes at small payloads such as a short URL. Third parties report that 4-dot modules scan. Linear barcodes run along the tape and are limited by bar height, not length.
+- **Printable area:** the tape is 12 mm wide but the printable band is narrower. A third party measured 88 dots (about 11 mm) at 203 dpi on another unit; the manufacturer says 9 mm; a provisional reading on this project's unit suggests about 91 dots. Task H-02 settles it. Designs are therefore one strip, about 88 px tall, of arbitrary length.
+- **Blank tape:** the job has no feed command (verified), so every label starts with a blank leader as long as the head-to-cutter distance, and needs a blank trailer at least that long. A 10 mm trailer cleared the cutter and a 2 mm trailer did not (verified). Third parties report about 8 mm. Task H-03 measures the distance. Short labels waste tape; the preview must show this.
+- **Long ribbons:** a 308 mm job printed as one job (verified). 1 m and longer are untested, so long ribbons may still need several jobs.
+- **Power:** a weak USB-C supply switches the printer off on rows with many burned dots (verified). Battery power is untested.
+- **QR codes:** a version 1 QR code needs 21 modules plus a quiet zone. At 3–4 dots per module, the band caps QR codes at small payloads such as a short URL. Codes with 3-dot and 4-dot modules both decoded from a photo of this project's print (verified). Linear barcodes run along the tape and are limited by bar height, not length.
 
 ## Feature Matrix
 
@@ -83,7 +84,7 @@ From [RESEARCH.md](RESEARCH.md); not yet verified by this project.
 | Borders, lines, shapes | Doc; Retail says 500+ borders | | R1 basic shapes and borders |
 | Image import (threshold or dither) | Doc | 1-bit output | R1 basic; R2 adjustments |
 | Layout: move, resize, rotate, layer, lock, group | Partly Inspect | | R1 move, resize, rotate, layer; R2 group and lock |
-| Ribbon length, repeated motifs, spacing, end margins | Not documented; "unlimited length" is Retail | Max job length unknown | **R1 (core)** |
+| Ribbon length, repeated motifs, spacing, end margins | Not documented; "unlimited length" is Retail | 308 mm printed as one job; longer is untested | **R1 (core)** |
 | Mirror (for transfer media) | Doc (quick start guide), semantics unclear | Needs a hardware check | R1 if hardware testing shows it is needed |
 | Fixed-size adhesive labels | Doc for business printers; QR code on the box identifies media | P12 tape is continuous | R1 (a fixed length on continuous tape) |
 | Saved designs and starter templates | Doc; saving reportedly gated in 2026 (reviews) | | **R1 (local, free)** |
@@ -96,8 +97,8 @@ From [RESEARCH.md](RESEARCH.md); not yet verified by this project.
 | Tables | Doc | Little room in 88 dots | Later |
 | OCR, code scanning, voice input | Doc | Common libraries pull in Play Services, which conflicts with F-Droid | Later, with FLOSS options only |
 | Printer status (battery, cover) | Doc | Cover status is inverted on the P12; tape-out is unreliable | R1 |
-| Density | Doc | **Command unknown for the P12** | R1 if decoded (see PLAN) |
-| Feed, copies, cancel | Inspect | No copies or cancel commands known | R1 (copies by repeating jobs; best-effort cancel) |
+| Density | Doc | `1F 11 02 n`, three levels, decoded 2026-10-30; the visible effect is not yet recorded | R1 |
+| Feed, copies, cancel | Inspect | No copies or cancel commands known; Print Master sends no feed command, and blank rows feed the tape | R1 (copies by repeating jobs; best-effort cancel) |
 | Calibration (offset, length factor) | Not documented | Measured variation exists | R1 |
 | PDF printing | Business only | Not useful for 12 mm tape | — (revisit with other printers) |
 | Accounts, cloud sync | Doc (optional login) | | — unless a concrete need appears |
